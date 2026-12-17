@@ -109,7 +109,9 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 60px; color: var
 .affil .wordmark { height: 15px; width: auto; }
 .affil .datology { height: 24px; width: auto; }
 @media (min-width: 1200px) {
-  .affil { position: absolute; top: 18px; left: 0; right: 0; max-width: none; padding: 0 max(28px, env(safe-area-inset-right, 0px)) 0 max(28px, env(safe-area-inset-left, 0px)); }
+  /* the strip spans the page width over the nav, so only the logos themselves take clicks */
+  .affil { position: absolute; top: 18px; left: 0; right: 0; max-width: none; padding: 0 max(28px, env(safe-area-inset-right, 0px)) 0 max(28px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+  .affil a { pointer-events: auto; }
 }
 
 
