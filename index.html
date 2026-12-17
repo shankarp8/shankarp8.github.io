@@ -91,10 +91,26 @@ h3 { font-family: var(--display); font-weight: 500; font-size: 1.18rem; margin: 
 footer { border-top: 1px solid var(--rule); padding-block: 22px 60px; color: var(--muted); font-size: .85rem; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
 /* personal */
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 26px 20px; margin-top: 8px; }
-.gallery figure { margin: 0; }
-.gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 3px; display: block; background: var(--rule); }
-.gallery figcaption { font-size: .84rem; color: var(--muted); margin-top: 7px; line-height: 1.45; }
+.viewer { margin: 18px 0 0; }
+.viewer .frame { height: clamp(320px, 68vh, 600px); display: flex; align-items: center; justify-content: center; background: var(--paper); cursor: pointer; touch-action: pan-y; user-select: none; }
+.viewer .frame img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 3px; display: block; }
+.viewer figcaption { font-family: var(--display); font-style: italic; font-size: 1.2rem; line-height: 1.45; text-align: center; min-height: 3.2em; margin: 16px auto 4px; max-width: 34em; background: var(--paper); }
+.viewer .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.viewer button { font: .8rem var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.viewer button:hover:not(:disabled) { border-color: var(--figure); }
+.viewer button:disabled { color: var(--figure); cursor: default; }
+.viewer button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewer .count { font: .8rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* affiliation logos: in the page's top corners when the margins can hold them, else a row above the nav */
+.affil { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.affil a { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.affil .insignia { height: 40px; width: 40px; }
+.affil .wordmark { height: 15px; width: auto; }
+.affil .datology { height: 24px; width: auto; }
+@media (min-width: 1200px) {
+  .affil { position: absolute; top: 18px; left: 0; right: 0; max-width: none; padding: 0 max(28px, env(safe-area-inset-right, 0px)) 0 max(28px, env(safe-area-inset-left, 0px)); }
+}
 
 
 @media (max-width: 640px) {
@@ -102,12 +118,25 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 60px; color: var
   .portrait { width: 120px; height: 150px; }
   h1 { font-size: 2.1rem; }
   nav.top ul { gap: 14px; }
+  .affil .insignia { height: 32px; width: 32px; }
+  .affil .wordmark { height: 12px; }
+  .affil .datology { height: 19px; }
+  .viewer .frame { height: min(60vh, 125vw); }
   .pubs li { grid-template-columns: 1fr; gap: 2px; }
 }
 </style>
 </head>
 <body>
 <div id="sheet" aria-hidden="true"></div>
+<div class="affil">
+  <a href="https://www.cornell.edu" aria-label="Cornell University">
+    <img class="insignia" src="img/logos/cornell-insignia.svg" alt="">
+    <img class="wordmark" src="img/logos/cornell-wordmark.svg" alt="">
+  </a>
+  <a href="https://www.datologyai.com" aria-label="DatologyAI">
+    <img class="datology" src="img/logos/datology.svg" alt="">
+  </a>
+</div>
 <div class="wrap">
   <nav class="top">
     <a class="home" href="#home" data-tab="home">Shankar Padmanabhan</a>
@@ -203,7 +232,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 60px; color: var
     <section id="pluto">
       <h2>Pluto</h2>
       <p>My dog, in eighteen photographs and a somewhat generous amount of narration.</p>
-      <div class="gallery" id="gallery"></div>
+      <figure class="viewer" id="pluto-viewer">
+        <div class="frame" id="pluto-frame"><img id="pluto-img" src="img/pluto/first_day.jpg" alt="First day in the house (9/17/2020)"></div>
+        <figcaption id="pluto-caption" aria-live="polite">First day in the house (9/17/2020)</figcaption>
+        <div class="controls">
+          <button type="button" id="pluto-prev">← Previous</button>
+          <span class="count" id="pluto-count">1 / 18</span>
+          <button type="button" id="pluto-next">Next →</button>
+        </div>
+      </figure>
     </section>
   </main>
 
@@ -216,8 +253,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 60px; color: var
 <script src="js/site.js"></script>
 <script src="js/geometry.js"></script>
 <script>
-fillPluto(document.getElementById('gallery'), (src, cap) =>
-  `<figure><img src="${src}" alt="${cap.replace(/"/g, '&quot;')}" loading="lazy"><figcaption>${cap}</figcaption></figure>`);
+setupPluto();
 setupTabs();
 renderSheet();
 </script>
